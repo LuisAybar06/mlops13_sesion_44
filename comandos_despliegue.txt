@@ -1,0 +1,51 @@
+################ CREACION DE IMAGEN ################
+gcloud builds submit --tag gcr.io/<PROJECT_ID>/my-fastapi-app:latest
+
+################ DESPLIEGUE CLOUD RUN ################
+gcloud run deploy my-fastapi-app \
+  --image gcr.io/<PROJECT_ID>/my-fastapi-app:latest \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --set-env-vars SQLALCHEMY_DATABASE_URL="mysql+pymysql://root:klpDIaCzwlovprlGTfKmNlaxYZbtKlKo@turntable.proxy.rlwy.net:20095/railway"
+
+################ TEST IN CLOUD SHEEL ################
+curl -X POST <URL_CLOUD_RUN>/predict \
+  -F "file=@xtrain.csv"
+
+
+################ TABLA HISTORICA EN BIGQUERY ################
+CREATE OR REPLACE TABLE `<PROJECT_ID>.<DATASET>.predictions` (
+  file_name STRING NOT NULL,
+  prediction FLOAT64 NOT NULL,
+  created_at DATETIME
+);
+
+
+
+################ DESPLIEGUE CLOUD RUN V2 ################
+gcloud run deploy my-fastapi-app \
+  --image gcr.io/<PROJECT_ID>/my-fastapi-app:latest \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --service-account <SA>
+
+
+
+################ DESPLIEGUE CLOUD RUN V3 ################
+gcloud run deploy my-fastapi-app \
+  --image gcr.io/mlops12-469915/my-fastapi-app:latest \
+  --platform managed \
+  --region us-central1 \
+  --no-allow-unauthenticated \
+  --service-account <SA> \
+  --project mlops12-469915
+
+
+################ TEST IN CLOUD SHEEL ################
+ACCESS_TOKEN=$(gcloud auth print-identity-token)
+
+curl -X POST <URL_CLOUD_RUN>/predict \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -F "file=@xtrain.csv"
